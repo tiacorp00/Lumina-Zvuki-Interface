@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lumina Sounds</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="brand">
+      <h1 id="appTitle">Lumina Sounds</h1>
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" class="lang-btn" data-lang="en">RU</button>
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+      </div>
+    </div>
+    <div class="folder">
+      <span class="lbl" id="lblSave">Save to:</span>
+      <code id="saveDir">…</code>
+      <button id="openDir" class="small">Open folder</button>
+      <button id="settingsBtn" class="small" title="Settings">⚙</button>
+      <button id="quit" class="small ghost" title="Shut down the program">Quit</button>
+    </div>
+  </div>
+  <div class="bar">
+    <input id="q" type="search" autofocus autocomplete="off" placeholder="Search… e.g. coin, explosion, footsteps, rain, click">
+    <select id="cat"><option value="">All categories</option></select>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div id="count" class="count"></div>
+</header>
+<main>
+  <div id="list"></div>
+  <button id="more" class="more" hidden>Show more</button>
+</main>
+<footer id="credit">
+  <div>© 2026 TIA Corporation · Global Technology Systems — Toporov Igor Aleksandrovich, <a href="mailto:tiacorp00@gmail.com">tiacorp00@gmail.com</a></div>
+  <div id="creditSounds" class="sub">Sounds: LuminaBench lumina-sfx</div>
+</footer>
+
+<div id="modal" class="modal" hidden>
+  <div class="dlg" role="dialog" aria-modal="true">
+    <h2 id="sTitle">Settings</h2>
+
+    <label class="fl" id="sLibLbl" for="libDir">lumina-sfx folder</label>
+    <div class="fr">
+      <input id="libDir" type="text" spellcheck="false" autocomplete="off">
+      <button id="libPick" type="button">Browse…</button>
+    </div>
+    <div id="libMsg" class="msg"></div>
+    <div id="sHint" class="hint"></div>
+
+    <div class="dl">
+      <button id="dlBtn" type="button" class="small">Download lumina-sfx</button>
+      <span id="dlInfo" class="hint"></span>
+    </div>
+
+    <label class="fl" id="sSaveLbl" for="saveDirInput">Folder for saved WAV files</label>
+    <div class="fr">
+      <input id="saveDirInput" type="text" spellcheck="false" autocomplete="off">
+      <button id="savePick" type="button">Browse…</button>
+    </div>
+
+    <div class="dfoot">
+      <button id="sCancel" type="button" class="ghost">Cancel</button>
+      <button id="sSave" type="button" class="play">Save</button>
+    </div>
+  </div>
+</div>
+
+<script src="dict.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
