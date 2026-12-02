@@ -1,0 +1,4 @@
+# .bat files must be stored with CRLF. GitHub's "Download ZIP" uses the
+# repository bytes as-is; "text eol=crlf" only converts on checkout, so a
+# ZIP would still have LF and cmd.exe would fail on Start.bat.
+*.bat -text

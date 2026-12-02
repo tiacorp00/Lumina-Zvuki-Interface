@@ -1,8 +1,21 @@
 @echo off
 REM (c) 2026 TIA Corporation - Global Technology Systems, tiacorp00@gmail.com
+if not defined LUMINA_WRAP (
+  set LUMINA_WRAP=1
+  cmd /c "%~f0" %*
+  if errorlevel 1 pause
+  exit /b
+)
 chcp 65001 >nul
 title Lumina Zvuki - keep this window open
 cd /d "%~dp0"
+if errorlevel 1 (
+  echo.
+  echo   [EN] Could not open the program folder.
+  echo   [RU] Не удалось открыть папку программы.
+  echo.
+  exit /b 1
+)
 
 where node >nul 2>nul
 if errorlevel 1 goto nonode
@@ -10,8 +23,14 @@ node -e "const [a,b]=process.versions.node.split('.').map(Number);process.exit(a
 if errorlevel 1 goto oldnode
 
 node server.mjs
-if errorlevel 1 pause
-exit /b
+if errorlevel 1 (
+  echo.
+  echo   [EN] The program exited with an error.
+  echo   [RU] Программа завершилась с ошибкой.
+  echo.
+  exit /b 1
+)
+exit /b 0
 
 :nonode
 echo.
@@ -23,7 +42,6 @@ echo   [RU] Не найден Node.js. Установите Node.js 22.12 или
 echo        https://nodejs.org/
 echo        После установки закройте это окно и запустите Start.bat снова.
 echo.
-pause
 exit /b 1
 
 :oldnode
@@ -36,5 +54,4 @@ echo   [RU] Версия Node.js слишком старая (нужна 22.12 �
 node -v
 echo        Скачайте новую версию: https://nodejs.org/
 echo.
-pause
 exit /b 1
