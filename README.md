@@ -19,9 +19,15 @@ This program is only a front-end. The sound library is not included and must be 
 
 Keep the console window open while you work. Close it, or press Quit, to shut the program down.
 
-## Language
+## Screenshots
 
-The interface starts in English. Switch to Russian with the **RU** button at the top. The choice is remembered.
+Settings: set the path to your lumina-sfx folder and a folder for saved WAV files.
+
+![Settings](docs/screenshots/settings.png)
+
+Search the library and play a sound.
+
+![Sound list](docs/screenshots/sound-list.png)
 
 ## License
 
