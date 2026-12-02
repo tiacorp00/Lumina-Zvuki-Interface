@@ -8,10 +8,13 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC = path.join(HERE, 'public');
-const START_PORT = 8780;
+const _portArg = process.argv.find(a => /^--port=\d+$/.test(a));
+const _portIdx = process.argv.indexOf('--port');
+const START_PORT = Number(_portArg ? _portArg.slice(7) : (_portIdx >= 0 ? process.argv[_portIdx + 1] : 0)) || 8780;
 const APP_ID = 'lumina-zvuki';
 const NO_BROWSER = process.argv.includes('--no-browser');
 const REPO_URL = 'https://github.com/LuminaBench/lumina-sfx';
@@ -78,6 +81,30 @@ const release = () => { const n = waiting.shift(); if (n) n(); else running--; }
 async function listVariants(id) {
   try { return (await fsp.readdir(path.join(CACHE, id, 'audio'))).filter(f => f.endsWith('.wav')).sort(); } catch { return []; }
 }
+async function fileSha256(fp) {
+  const h = createHash('sha256');
+  const s = fs.createReadStream(fp);
+  for await (const chunk of s) h.update(chunk);
+  return h.digest('hex');
+}
+// First unique WAV by SHA256. When removeDups, delete later copies this render just wrote.
+async function uniqueVariants(id, { removeDups = false } = {}) {
+  const dir = path.join(CACHE, id, 'audio');
+  const files = await listVariants(id);
+  const kept = [];
+  const seen = new Set();
+  for (const f of files) {
+    const fp = path.join(dir, f);
+    const hash = await fileSha256(fp);
+    if (seen.has(hash)) {
+      if (removeDups) await fsp.unlink(fp);
+      continue;
+    }
+    seen.add(hash);
+    kept.push(f);
+  }
+  return kept;
+}
 function runRender(id) {
   return new Promise((resolve, reject) => {
     const dest = path.join(CACHE, id);
@@ -90,15 +117,15 @@ function runRender(id) {
     p.on('error', e => { clearTimeout(timer); reject(e); });
     p.on('close', async code => {
       clearTimeout(timer);
-      const files = await listVariants(id);
-      if (code === 0 && files.length) resolve({ files, ms: Date.now() - t0 });
+      const raw = await listVariants(id);
+      if (code === 0 && raw.length) resolve({ files: await uniqueVariants(id, { removeDups: true }), ms: Date.now() - t0 });
       else reject(new Error(err.trim().split('\n').pop() || 'render failed'));
     });
   });
 }
 async function render(id) {
   const cached = await listVariants(id);
-  if (cached.length) return { files: cached, ms: 0, cached: true };
+  if (cached.length) return { files: await uniqueVariants(id), ms: 0, cached: true };
   if (inflight.has(id)) return inflight.get(id);
   const job = (async () => { await slot(); try { return await runRender(id); } finally { release(); } })();
   inflight.set(id, job);
