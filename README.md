@@ -25,7 +25,7 @@ The interface starts in English. Switch to Russian with the **RU** button at the
 
 ## License
 
-This program (the window, search, and dictionary) is made by TIA Corporation.
+This program (the window, search, and dictionary) is made by TIA Corporation Global Technology Systems.
 
 The sounds and the library code belong to LuminaBench. See the terms in the original repository: [LuminaBench/lumina-sfx](https://github.com/LuminaBench/lumina-sfx).
 
@@ -34,4 +34,4 @@ The sounds and the library code belong to LuminaBench. See the terms in the orig
 
 You may use the sounds in games, apps, and videos, including commercial ones, with no credit required. You may not redistribute the library itself as a competing sound pack, sample library, training dataset, or agent skill.
 
-© 2026 TIA Corporation · Global Technology Systems — Toporov Igor Aleksandrovich, tiacorp00@gmail.com
+© 2026 TIA Corporation Global Technology Systems — Toporov Igor Aleksandrovich, tiacorp00@gmail.com
