@@ -177,7 +177,9 @@ function expand(token) {
   for (const e of entries)
     if (e.ru.some(r => t0.startsWith(r) || (t0.length >= 2 && r.startsWith(t0))))
       e.en.forEach((w, i) => { if (!out.has(w) || i === 0) out.set(w, i === 0 ? 1 : 0); });
-  return [...out].map(([w, primary]) => ({ w, dict: true, primary }));
+  const mapped = [...out].map(([w, primary]) => ({ w, dict: true, primary }));
+  mapped.push({ w: token, dict: false, primary: mapped.length ? 0 : 1 });
+  return mapped;
 }
 
 // ---- data ----
@@ -186,11 +188,16 @@ async function loadCatalog() {
   const r = await fetch('/api/catalog'); if (!r.ok) return false;
   const d = await r.json();
   $('#saveDir').textContent = d.saveDir;
-  sounds = d.sounds.map(([id, name, cat, coll, tags, dur, loop]) => ({
-    id, name, cat, coll, tags, dur, loop,
-    nameL: flat(name), hay: flat([name, ...tags, id, coll].join(' ')),
-    tagsL: new Set(tags.map(norm)),
-  }));
+  sounds = d.sounds.map(([id, name, cat, coll, tags, dur, loop]) => {
+    const nameRu = translateName(name);
+    const tagsRu = (tags || []).map(tg => translateTag(tg));
+    return {
+      id, name, nameRu, cat, coll, tags, tagsRu, dur, loop,
+      nameL: flat([name, nameRu].join(' ')),
+      hay: flat([name, nameRu, ...tags, ...tagsRu, id, coll].join(' ')),
+      tagsL: new Set([...tags, ...tagsRu].map(norm)),
+    };
+  });
   catsList = [...new Set(sounds.map(s => s.cat))].sort();
   cache.clear();
   return true;
@@ -253,13 +260,14 @@ function draw() {
 function row(s) {
   const el = document.createElement('div'); el.className = 'row'; el.dataset.id = s.id;
   const i = t();
-  const tags = s.tags.slice(0, 8).map(tg => {
-    const ru = lang === 'ru' ? reverse.get(norm(tg)) : null;
-    const hit = currentTerms.includes(norm(tg));
-    return `<span class="tag${hit ? ' hit' : ''}">${esc(ru ? ru + ' · ' + tg : tg)}</span>`;
+  const displayName = lang === 'ru' ? (s.nameRu || s.name) : s.name;
+  const tags = s.tags.slice(0, 8).map((tg, idx) => {
+    const label = lang === 'ru' ? ((s.tagsRu && s.tagsRu[idx]) || translateTag(tg)) : tg;
+    const hit = currentTerms.includes(norm(tg)) || currentTerms.includes(norm(label));
+    return `<span class="tag${hit ? ' hit' : ''}">${esc(label)}</span>`;
   }).join('');
   el.innerHTML = `<div class="head"><div class="info">
-      <div class="name">${esc(s.name)}</div>
+      <div class="name">${esc(displayName)}</div>
       <div class="meta">${esc(catName(s.cat))} · ${s.dur} ${i.sec}${s.loop ? ' · ' + i.loop : ''}</div>
       <div class="tags">${tags}</div></div>
       <button class="play">${i.play}</button></div><div class="slot"></div>`;
